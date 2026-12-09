@@ -1,0 +1,25 @@
+// LANTERN MARKET palette. Warm red, gold and teal — a night market at
+// festival hour, distinct from a carnival, a jazz club or the ocean.
+export const PALETTE = {
+  skyTop: '#1a0b2e',
+  skyMid: '#3d1535',
+  skyBottom: '#12081f',
+  table: '#2a0f1e',
+  tableEdge: '#571b2e',
+  gold: '#ffc93c',
+  goldDeep: '#e8a020',
+  red: '#d9382b',
+  redDeep: '#8f1d16',
+  teal: '#2ec4b6',
+  tealDeep: '#0f766e',
+  cream: '#fff3d6',
+  paper: '#ffe9a8',
+  awningRed: '#c22f2f',
+  awningCream: '#f7e8c8',
+  jade: '#3fae8a',
+  ink: '#14060f',
+  bumper: '#ff5d8f',
+  rail: '#ffd166',
+  flipper: '#f4d35e',
+  sling: '#e4572e',
+};
