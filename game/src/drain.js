@@ -19,6 +19,8 @@ export function drainBall(g, b) {
     g.multiball.active = false;
     g.multiball.jackpotLit = false;
   }
+  // A timed wizard round ends with the ball.
+  if (g.wizard.active) g.wizard.active = false;
   g.phase = 'bonus';
   g.bonus.t = 0;
   g.bonus.shown = false;

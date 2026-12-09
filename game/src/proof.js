@@ -68,6 +68,7 @@ function ledgerLines(g) {
   if (g.ledger.festival > 0) lines.push({ label: 'FESTIVAL BONUS', value: g.ledger.festival });
   if (g.ledger.jackpot > 0) lines.push({ label: 'JACKPOT 250,000', value: g.ledger.jackpot });
   if (g.ledger.finale > 0) lines.push({ label: 'GRAND FINALE BONUS', value: g.ledger.finale });
+  if (g.ledger.wizard > 0) lines.push({ label: 'FESTIVAL OF LIGHTS', value: g.ledger.wizard });
   const rest = g.scoring.score - lines.reduce((s, l) => s + l.value, 0);
   if (rest > 0) lines.push({ label: 'TARGETS + ROLLOVERS', value: rest });
   return lines;

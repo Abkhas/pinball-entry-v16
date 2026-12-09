@@ -86,8 +86,9 @@ export function drawTableDressing(ctx, game, t) {
   // Stall targets, one label each: the dish the stall serves.
   const labels = [
     ['N', 'O', 'O'], ['D', 'U', 'M'], ['T', 'E', 'A'], ['S', 'W', 'E'],
+    ['S', 'P', 'I'], ['F', 'L', 'O'],
   ];
-  const accents = [P.red, P.teal, P.jade, '#ff8fa3'];
+  const accents = [P.red, P.teal, P.jade, '#ff8fa3', '#ffb347', '#c084fc'];
   game.stalls.forEach((stall, si) => {
     stall.targets.forEach((tg, i) => target(ctx, tg, labels[si][i], accents[si]));
   });
@@ -101,8 +102,27 @@ export function drawTableDressing(ctx, game, t) {
   laneDot(ctx, game.lanes.inRight, 'i');
   laneDot(ctx, game.lanes.outLeft, 'O');
   laneDot(ctx, game.lanes.outRight, 'O');
+  // Market rollovers across the lower half, spelling M-A-R.
+  laneDot(ctx, game.lanes.mktLeft, 'M');
+  laneDot(ctx, game.lanes.mktMid, 'A');
+  laneDot(ctx, game.lanes.mktRight, 'R');
   // Dragon spinner: a turning wheel with spokes.
   ctx.save();
+  // While the FESTIVAL OF LIGHTS wizard is open, the main stage wears a
+  // pulsing gold ring and names the jackpot, so the wizard is visible.
+  if (game.wizard.active) {
+    ctx.strokeStyle = P.gold;
+    ctx.globalAlpha = 0.65 + 0.35 * Math.sin(t * 5);
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(SPINNER.x, SPINNER.y, 58, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = P.gold;
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('FESTIVAL OF LIGHTS — 750,000', SPINNER.x, SPINNER.y - 72);
+  }
   ctx.translate(SPINNER.x, SPINNER.y);
   ctx.rotate(game.spinner.angle);
   ctx.strokeStyle = P.teal;

@@ -1,6 +1,6 @@
 // LANTERN MARKET table art. The table IS the market street: a festival
-// gate across the top, four food stalls with striped awnings across the
-// mid-table, strings of paper lanterns overhead, steam rising from the
+// gate across the top, six food stalls with striped awnings down the
+// whole table, strings of paper lanterns overhead, steam rising from the
 // noodle stall, and a warm wooden floor. Every stall target sits under
 // its own awning, labelled, so the table reads as a place.
 import { GAME_W, GAME_H, TABLE_LEFT, TABLE_RIGHT, LANE_DIVIDER_X, APRON_Y, FLIPPER_Y } from './constants.js';
@@ -86,6 +86,13 @@ export function drawTable(ctx, game, t) {
   // Wooden floor planks, warm and dark.
   ctx.fillStyle = 'rgba(255,180,90,0.05)';
   for (let y = 120; y < GAME_H; y += 46) ctx.fillRect(48, y, 864, 3);
+  // Warm glow over the lower half, so the bottom reads as the same lit
+  // market as the top, not a void.
+  const glow = ctx.createRadialGradient(480, 920, 60, 480, 920, 380);
+  glow.addColorStop(0, 'rgba(255,180,90,0.12)');
+  glow.addColorStop(1, 'rgba(255,180,90,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(48, 640, 864, 544);
   // Festival gate across the top: two posts and a curved roof.
   ctx.fillStyle = '#7a1f1a';
   ctx.fillRect(330, 108, 18, 74);
@@ -107,7 +114,11 @@ export function drawTable(ctx, game, t) {
   lanternString(ctx, 490, 190, 890, 210, t, 2);
   lanternString(ctx, 90, 300, 450, 330, t, 4);
   lanternString(ctx, 510, 330, 870, 300, t, 6);
-  // The four stalls: two rows, two across.
+  // One more string across the lower half, under the dragon floor and
+  // between the two lower stalls, so the lower half is dressed too.
+  lanternString(ctx, 350, 820, 610, 820, t, 8);
+  // The six stalls: three rows, two across. The lower row (SPICE,
+  // FLOWER) fills the lower half, so every quadrant holds aimed targets.
   awning(ctx, 130, 480, 230, 46);
   stall(ctx, 130, 480, 230, 'NOODLE', P.red);
   awning(ctx, 600, 480, 230, 46);
@@ -116,6 +127,10 @@ export function drawTable(ctx, game, t) {
   stall(ctx, 150, 640, 230, 'TEA', P.jade);
   awning(ctx, 580, 640, 230, 46);
   stall(ctx, 580, 640, 230, 'SWEETS', '#ff8fa3');
+  awning(ctx, 110, 800, 230, 46);
+  stall(ctx, 110, 800, 230, 'SPICE', '#ffb347');
+  awning(ctx, 620, 800, 220, 46);
+  stall(ctx, 620, 800, 220, 'FLOWER', '#c084fc');
   // Steam over the noodle stall.
   ctx.save();
   ctx.globalAlpha = 0.25 + 0.1 * Math.sin(t * 2);
@@ -141,35 +156,27 @@ export function drawTable(ctx, game, t) {
   ctx.font = 'bold 13px sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('DRAGON', 480, 838);
-  // Festival tour route: five small lanterns down the left edge.
+  // Festival tour route: five small lanterns down the left edge, fully
+  // inside the dome, with each stop's name BELOW its lantern so no label
+  // runs into a stall awning or the dome edge.
   for (let i = 0; i < 5; i++) {
     const y = 430 + i * 44;
     const lit = game.tour.lit[i];
     ctx.save();
     ctx.fillStyle = lit ? P.gold : 'rgba(255,201,60,0.25)';
     ctx.beginPath();
-    ctx.ellipse(78, y, 11, 14, 0, 0, Math.PI * 2);
+    ctx.ellipse(96, y, 11, 14, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = lit ? P.goldDeep : 'rgba(255,201,60,0.4)';
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.restore();
     ctx.fillStyle = lit ? P.cream : 'rgba(255,243,214,0.45)';
-    ctx.font = 'bold 11px sans-serif';
-    ctx.textAlign = 'left';
+    ctx.font = 'bold 9px sans-serif';
+    ctx.textAlign = 'center';
     // First word only: the full stop names run into the stall awnings.
-    ctx.fillText(game.tourDef[i].name.split(' ')[0], 96, y + 4);
+    ctx.fillText(game.tourDef[i].name.split(' ')[0], 96, y + 28);
   }
-  // Apron: warm boards and the drain gap.
-  ctx.fillStyle = '#3a160f';
-  ctx.fillRect(TABLE_LEFT, APRON_Y, TABLE_RIGHT - TABLE_LEFT, GAME_H - APRON_Y);
-  ctx.fillStyle = P.gold;
-  ctx.font = 'bold 15px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('LANTERN MARKET', 480, 1224);
-  ctx.fillStyle = 'rgba(255,243,214,0.6)';
-  ctx.font = '12px sans-serif';
-  ctx.fillText('ORDERS KEEP THEIR PROGRESS ACROSS A DRAIN', 480, 1246);
   // Plunger lane.
   ctx.fillStyle = '#1c0a12';
   ctx.fillRect(LANE_DIVIDER_X, 460, TABLE_RIGHT - LANE_DIVIDER_X, 724);
@@ -199,5 +206,17 @@ export function drawTable(ctx, game, t) {
   // Release the table clip: everything after the table (HUD, banner, pill)
   // draws outside the dome ellipse and must not be clipped by it.
   ctx.restore();
+  // Apron: warm boards and the drain gap. Painted AFTER the clip release:
+  // the apron sits below the dome ellipse's bottom (y1196), so inside the
+  // clip only a sliver of it would ever show and the title vanished.
+  ctx.fillStyle = '#3a160f';
+  ctx.fillRect(TABLE_LEFT, APRON_Y, TABLE_RIGHT - TABLE_LEFT, GAME_H - APRON_Y);
+  ctx.fillStyle = P.gold;
+  ctx.font = 'bold 15px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('LANTERN MARKET', 480, 1232);
+  ctx.fillStyle = 'rgba(255,243,214,0.6)';
+  ctx.font = '12px sans-serif';
+  ctx.fillText('ORDERS KEEP THEIR PROGRESS ACROSS A DRAIN', 480, 1254);
   void FLIPPER_Y;
 }

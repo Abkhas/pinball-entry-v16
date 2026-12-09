@@ -91,19 +91,30 @@ export function drawHud(ctx, game) {
 
 export function drawBanner(ctx, game) {
   if (!game.banner.text || game.time > game.banner.until) return;
+  // A slim pill on the apron: one line, text + sub joined, never a band
+  // across the table and never covering the lower half.
+  const line = game.banner.sub ? `${game.banner.text} — ${game.banner.sub}` : game.banner.text;
   ctx.save();
-  ctx.fillStyle = 'rgba(20,6,15,0.82)';
-  ctx.fillRect(0, 840, GAME_W, 92);
+  ctx.font = 'bold 15px sans-serif';
+  const w = Math.min(GAME_W - 32, ctx.measureText(line).width + 36);
+  const x = (GAME_W - w) / 2;
+  const y = 1186;
+  ctx.fillStyle = 'rgba(20,6,15,0.88)';
+  ctx.strokeStyle = P.gold;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, 28, 14);
+  ctx.fill();
+  ctx.stroke();
+  // Clip the text to the pill so a long line never spills past its ends.
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x + 4, y, w - 8, 28, 12);
+  ctx.clip();
   ctx.fillStyle = P.gold;
-  ctx.fillRect(0, 840, GAME_W, 3);
-  ctx.fillRect(0, 929, GAME_W, 3);
-  ctx.fillStyle = P.cream;
-  ctx.font = 'bold 30px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(game.banner.text, GAME_W / 2, 880);
-  ctx.fillStyle = P.gold;
-  ctx.font = 'bold 16px sans-serif';
-  ctx.fillText(game.banner.sub, GAME_W / 2, 910);
+  ctx.fillText(line, GAME_W / 2, y + 19);
+  ctx.restore();
   ctx.restore();
 }
 

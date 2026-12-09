@@ -54,13 +54,15 @@ export function makeGame() {
       popups: [], // {x, y, text, t, ttl}
       log: [], // last scored events, newest last
     },
-    // SYSTEM 1 — STALL ECONOMY. Four banks; a lit target stays lit until
+    // SYSTEM 1 — STALL ECONOMY. Six banks; a lit target stays lit until
     // its order completes, and order progress survives a drain.
     stalls: [
       makeStall(STALLS[0], 560, 190, 82),
       makeStall(STALLS[1], 560, 626, 82),
       makeStall(STALLS[2], 720, 210, 82),
       makeStall(STALLS[3], 720, 606, 82),
+      makeStall(STALLS[4], 880, 170, 82),
+      makeStall(STALLS[5], 880, 626, 82),
     ],
     // LANTERNS: the currency orders pay and the tour spends.
     lanterns: 0,
@@ -72,6 +74,11 @@ export function makeGame() {
       lit: TOUR.map(() => false),
       next: 0, // index of the next stop to light
     },
+    // The FESTIVAL OF LIGHTS wizard mode, the rung above GRAND FINALE.
+    // It opens when the tour is complete and every stall has served at
+    // least one order: a timed round with a 750,000 jackpot on the main
+    // stage, then a 400,000 lights bonus when the jackpot is scored.
+    wizard: { open: false, active: false, done: false, until: 0, coolUntil: 0, jackpots: 0 },
     // The SKY LANTERN ramp: a rail-riding capture with state.
     sky: { rides: 0, lanternsBanked: 0, rideFlash: 0 },
     // Lock lanes for LANTERN LIGHT multiball.
@@ -86,6 +93,10 @@ export function makeGame() {
       { id: 'paper', name: 'PAPER', x: 330, y: 380, r: 26, flash: 0, cool: 0, hits: 0 },
       { id: 'silk', name: 'SILK', x: 480, y: 330, r: 26, flash: 0, cool: 0, hits: 0 },
       { id: 'gold', name: 'GOLD', x: 630, y: 380, r: 26, flash: 0, cool: 0, hits: 0 },
+      // Lower bumper pair, below the banner line: the lower half's own
+      // cluster. Every fifth hit on one pays a LANTERN.
+      { id: 'jade', name: 'JADE', x: 420, y: 945, r: 26, flash: 0, cool: 0, hits: 0 },
+      { id: 'ruby', name: 'RUBY', x: 540, y: 945, r: 26, flash: 0, cool: 0, hits: 0 },
     ],
     slings: [
       { id: 'left', x: 236, y: 1010, flash: 0, cool: 0, hits: 0 },
@@ -101,11 +112,17 @@ export function makeGame() {
       inRight: { x: 660, y: 1060, lit: false, cool: 0 },
       outLeft: { x: 178, y: 1030, lit: false, cool: 0 },
       outRight: { x: 782, y: 1030, lit: false, cool: 0 },
+      // Market rollovers across the lower half: light all three and the
+      // market pays 2 LANTERNS. They sit between the lower bumpers and
+      // the lock lanterns, so the lower half has lanes to aim at too.
+      mktLeft: { x: 360, y: 985, lit: false, cool: 0 },
+      mktMid: { x: 480, y: 985, lit: false, cool: 0 },
+      mktRight: { x: 600, y: 985, lit: false, cool: 0 },
     },
     stats: { ballsPlayed: 0, totalHits: 0, targetHits: 0, rides: 0, bestCombo: 0 },
     // Exact-arithmetic ledger: each category holds what it actually paid
     // (after the multiplier), so the proof screen always sums exactly.
-    ledger: { orders: 0, tour: 0, festival: 0, jackpot: 0, finale: 0 },
+    ledger: { orders: 0, tour: 0, festival: 0, jackpot: 0, finale: 0, wizard: 0 },
     bonus: { t: 0, lines: [], total: 0, shown: false },
     banner: { text: '', sub: '', until: 0 },
     aimGuide: { visible: false },
@@ -131,6 +148,13 @@ export function applyStagedState(g, shot) {
     g.stalls[2].targets.forEach((t) => { t.lit = true; });
     g.stalls[2].orders = 1;
     g.stalls[2].pay = 5;
+    // The lower half is alive too: SPICE half-served, FLOWER started,
+    // the JADE bumper flashing, the middle market lane lit.
+    g.stalls[4].targets[0].lit = true;
+    g.stalls[4].targets[1].lit = true;
+    g.stalls[5].targets[0].lit = true;
+    g.bumpers[3].flash = 0.25;
+    g.lanes.mktMid.lit = true;
     g.lanterns = 9;
     g.lanternsEarned = 14;
     g.ordersDone = 2;
@@ -138,7 +162,7 @@ export function applyStagedState(g, shot) {
     g.tour.next = 1;
     g.ballSave.lit = true;
     g.ballSave.until = 1e9;
-    g.balls = [makeBall(390, 1000)];
+    g.balls = [makeBall(350, 950)];
     g.balls[0].vx = -80; g.balls[0].vy = 150;
     g.frozen = true;
     g.frozenT = 12.5;
@@ -165,6 +189,10 @@ export function applyStagedState(g, shot) {
     g.sky.rides = 2;
     g.sky.lanternsBanked = 2;
     g.locks[0].lit = true;
+    g.stalls[4].targets[0].lit = true;
+    g.bumpers[4].flash = 0.25;
+    g.lanes.mktLeft.lit = true;
+    g.lanes.mktMid.lit = true;
     // The ball rides the sky rail mid-curve, frozen mid-ride.
     const b = makeBall(560, 190);
     b.rail = { path: 'sky', s: 0.45, speed: 620 };
@@ -182,31 +210,35 @@ export function applyStagedState(g, shot) {
     g.frozen = true;
     g.frozenT = 42.0;
     g.ballNumber = 3;
-    g.scoring.score = 1050000;
+    g.scoring.score = 2450000;
     g.scoring.multiplier = 5;
     g.scoring.combo = 9;
     g.stalls.forEach((s) => { s.targets.forEach((t) => { t.lit = true; }); });
     g.stalls[0].orders = 3; g.stalls[1].orders = 2; g.stalls[2].orders = 2; g.stalls[3].orders = 1;
+    g.stalls[4].orders = 1; g.stalls[5].orders = 1;
     g.lanterns = 12;
     g.lanternsEarned = 40;
-    g.ordersDone = 8;
+    g.ordersDone = 10;
     g.tour.lit = [true, true, true, true, true];
     g.tour.next = 5;
     g.sky.rides = 3;
     g.sky.lanternsBanked = 3;
     g.locks.forEach((l) => { l.lit = true; });
     g.multiball.jackpots = 1;
+    g.wizard = { open: true, active: false, done: true, until: 0, coolUntil: 0, jackpots: 1 };
     g.balls = [makeBall(480, 700)];
     g.proof = {
       lines: [
-        { label: 'ORDERS 8 x 10,000', value: 80000 },
+        { label: 'ORDERS 10 x 10,000', value: 100000 },
         { label: 'TOUR STOPS 5 x 25,000', value: 125000 },
         { label: 'FESTIVAL BONUS', value: 50000 },
         { label: 'JACKPOT 250,000', value: 250000 },
         { label: 'GRAND FINALE BONUS', value: 300000 },
-        { label: 'TARGETS + ROLLOVERS', value: 245000 },
+        { label: 'FESTIVAL OF LIGHTS JACKPOT', value: 750000 },
+        { label: 'LIGHTS BONUS', value: 400000 },
+        { label: 'TARGETS + ROLLOVERS', value: 475000 },
       ],
-      total: 1050000,
+      total: 2450000,
     };
     return;
   }
@@ -218,9 +250,13 @@ export function applyStagedState(g, shot) {
     g.scoring.combo = 6;
     g.stalls.forEach((s) => { s.targets.forEach((t) => { t.lit = true; }); });
     g.stalls[0].orders = 2; g.stalls[1].orders = 1;
+    g.stalls[4].orders = 1; g.stalls[5].orders = 1;
+    g.bumpers[3].flash = 0.25;
+    g.lanes.mktLeft.lit = true;
+    g.lanes.mktMid.lit = true;
     g.lanterns = 4;
     g.lanternsEarned = 22;
-    g.ordersDone = 3;
+    g.ordersDone = 5;
     g.tour.lit = [true, true, true, false, false];
     g.tour.next = 3;
     g.sky.rides = 3;

@@ -1,5 +1,5 @@
 // LANTERN MARKET — a night market at festival hour. Shared constants.
-// Two systems feed each other from the first ball: the STALL ECONOMY (four
+// Two systems feed each other from the first ball: the STALL ECONOMY (six
 // stalls take orders and pay LANTERNS, and every completed order raises the
 // next payout) and the FESTIVAL TOUR (five stops lit by earned LANTERNS,
 // each lit stop changes a rule and raises order payouts). The five stops
@@ -28,6 +28,9 @@ export const AIR_DRAG = 0.12;
 
 // Scoring.
 export const JACKPOT = 250000;
+export const WIZARD_JACKPOT = 750000;
+export const LIGHTS_BONUS = 400000;
+export const WIZARD_SECONDS = 45;
 export const FESTIVAL_BONUS = 50000;
 export const FINALE_BONUS = 300000;
 export const DRAGON_BONUS = 150000;
@@ -56,23 +59,27 @@ export const TOUR = [
   { id: 'finale', name: 'GRAND FINALE', cost: 12, bonus: FINALE_BONUS, rule: 'Multiplier x5, JACKPOT lit on the main stage' },
 ];
 
-// The four stalls. Each stall is a bank of three targets; lighting all
+// The six stalls. Each stall is a bank of three targets; lighting all
 // three completes an ORDER, which pays LANTERNS. Orders keep their
-// progress across a drain — the fairness rule on the table.
+// progress across a drain — the fairness rule on the table. The two lower
+// stalls (SPICE, FLOWER) fill the lower half, so every quadrant of the
+// table holds something to aim at.
 export const STALLS = [
   { id: 'noodle', name: 'NOODLE', basePay: 3 },
   { id: 'dumpling', name: 'DUMPLING', basePay: 3 },
   { id: 'tea', name: 'TEA', basePay: 4 },
   { id: 'sweets', name: 'SWEETS', basePay: 4 },
+  { id: 'spice', name: 'SPICE', basePay: 3 },
+  { id: 'flower', name: 'FLOWER', basePay: 4 },
 ];
 
 // High-score table: YOU just caught the house rival MEI by 30,000.
 export const HIGH_SCORES = [
-  { name: 'YOU', score: 1050000 },
-  { name: 'MEI', score: 1020000 },
-  { name: 'LIN', score: 540000 },
-  { name: 'CHEN', score: 320000 },
-  { name: 'AOIFE', score: 100000 },
+  { name: 'YOU', score: 2450000 },
+  { name: 'MEI', score: 2420000 },
+  { name: 'LIN', score: 1100000 },
+  { name: 'CHEN', score: 640000 },
+  { name: 'BAO', score: 200000 },
 ];
 
 // The three lock lanes for LANTERN LIGHT multiball.

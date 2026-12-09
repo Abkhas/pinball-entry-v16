@@ -3,7 +3,7 @@
 // cooldown so one touch cannot retrigger.
 import { BUMPER_VALUE } from './constants.js';
 import { collideCircle } from './physics.js';
-import { addScore, bumpCombo } from './scoring.js';
+import { addLanterns, addScore, bumpCombo } from './scoring.js';
 
 export function tickBumpers(g, dt) {
   for (const bp of g.bumpers) {
@@ -27,6 +27,11 @@ export function tickBumpers(g, dt) {
         g.stats.totalHits += 1;
         addScore(g, BUMPER_VALUE, bp.name, bp.x, bp.y - 34);
         bumpCombo(g);
+        // The lower pair feeds the economy: every fifth hit on JADE or
+        // RUBY pays a LANTERN, so the lower half pays into the systems.
+        if ((bp.id === 'jade' || bp.id === 'ruby') && bp.hits % 5 === 0) {
+          addLanterns(g, 1, bp.x, bp.y - 52);
+        }
         break;
       }
     }

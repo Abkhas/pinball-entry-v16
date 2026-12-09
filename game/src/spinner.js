@@ -5,6 +5,7 @@
 import { SPINNER_VALUE } from './constants.js';
 import { addScore } from './scoring.js';
 import { scoreJackpot } from './multiball.js';
+import { scoreWizardJackpot } from './modes.js';
 
 const SPINNER = { x: 480, y: 760, r: 30 };
 
@@ -23,7 +24,7 @@ export function tickSpinner(g, dt) {
       s.vel = Math.max(6, Math.abs(b.vx) / 60 + 4) * (b.vx >= 0 ? 1 : -1);
       s.spins += 1;
       s.cool = 0.3;
-      if (!scoreJackpot(g, SPINNER.x, SPINNER.y - 40)) {
+      if (!scoreWizardJackpot(g, SPINNER.x, SPINNER.y - 40) && !scoreJackpot(g, SPINNER.x, SPINNER.y - 40)) {
         addScore(g, dragonLit ? SPINNER_VALUE * 2 : SPINNER_VALUE, 'DRAGON SPIN', SPINNER.x, SPINNER.y - 44);
       }
       b.vx *= 0.85;

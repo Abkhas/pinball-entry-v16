@@ -17,6 +17,7 @@ export function drawAttract(ctx, game) {
   ctx.font = '18px sans-serif';
   ctx.fillText('Serve the stalls. Earn lanterns. Light the five festival stops.', GAME_W / 2, 540);
   ctx.fillText('Ride the SKY LANTERN ramp three times for the Festival Bonus.', GAME_W / 2, 572);
+  ctx.fillText('Finish the tour and serve every stall to open the FESTIVAL OF LIGHTS.', GAME_W / 2, 604);
   ctx.fillStyle = P.gold;
   ctx.font = 'bold 20px sans-serif';
   ctx.fillText('PRESS ENTER TO PLAY', GAME_W / 2, 660);
